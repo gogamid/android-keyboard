@@ -7,6 +7,7 @@ import android.util.AtomicFile
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.io.FileNotFoundException
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -34,9 +35,11 @@ internal object WritingConfigStore {
 
     @Synchronized
     fun read(context: Context): WritingConfig? {
-        val file = file(context)
-        if (!file.exists()) return null
-        val bytes = file.readFully()
+        val bytes = try {
+            file(context).readFully()
+        } catch (_: FileNotFoundException) {
+            return null
+        }
         check(bytes.size > IV_BYTES)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, key(false), GCMParameterSpec(128, bytes, 0, IV_BYTES))

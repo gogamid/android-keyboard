@@ -18,7 +18,6 @@ import okhttp3.Response
 import java.io.IOException
 import java.net.Proxy
 import java.util.concurrent.TimeUnit
-import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 internal const val MAX_WRITING_TEXT = 8_000
