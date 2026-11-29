@@ -1,0 +1,77 @@
+name: Build Writing Actions release APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ai-writing-actions]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          lfs: true
+      - name: Fetch submodule LFS assets
+        run: git submodule foreach --recursive 'git lfs pull'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android build tools
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;28.2.13676358' 'cmake;3.22.1'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Prepare release signing
+        env:
+          SIGNING: ${{ secrets.FUTO_WRITING_SIGNING }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, pathlib
+          secret = json.loads(os.environ["SIGNING"])
+          store = pathlib.Path(os.environ["RUNNER_TEMP"]) / "writing-release.p12"
+          store.write_bytes(base64.b64decode(secret["keystore"], validate=True))
+          store.chmod(0o600)
+          password = secret["password"]
+          print(f"::add-mask::{password}")
+          props = pathlib.Path("keystore.properties")
+          props.write_text(
+              f"storeFile={store}\nstorePassword={password}\n"
+              f"keyAlias=writing-release\nkeyPassword={password}\n"
+          )
+          props.chmod(0o600)
+          PY
+      - name: Build minified release and run unit tests
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 0.1.30-writing.${{ github.run_number }}
+          BRANCH_NAME: ai-writing-actions
+        run: ./gradlew testStableReleaseUnitTest assembleStableRelease --stacktrace
+      - name: Verify and stage APK
+        run: |
+          set -euo pipefail
+          apk=(build/outputs/apk/stable/release/*.apk)
+          test "${#apk[@]}" -eq 1
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "${apk[0]}"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "${apk[0]}" | grep -F "package: name='org.futo.inputmethod.latin.writing'"
+          mkdir -p dist
+          cp "${apk[0]}" dist/FUTO-Keyboard-Writing-Actions-0.1.30-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: futo-keyboard-writing-actions-release
+          path: dist/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: writing-unit-test-results
+          path: build/reports/tests/
+          if-no-files-found: ignore

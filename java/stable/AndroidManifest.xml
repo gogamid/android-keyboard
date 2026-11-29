@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <application>
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- The writing client restricts HTTP to unauthenticated private IPv4 endpoints. -->
+    <application android:usesCleartextTraffic="true" android:allowBackup="false"
+        tools:replace="android:allowBackup">
         <service
             android:name="org.futo.inputmethod.updates.UpdateCheckingService"
             android:label="@string/autoupdater_service_title"

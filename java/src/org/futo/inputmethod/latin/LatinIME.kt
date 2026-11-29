@@ -617,7 +617,11 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
         return latinIMELegacy.setCandidatesView(view)
     }
 
+    internal var writingEditorRevision = 0L
+        private set
+
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        writingEditorRevision++
         super.onStartInput(attribute, restarting)
         latinIMELegacy.onStartInput(attribute, restarting)
         uixManager.inputStarted(attribute)
@@ -635,6 +639,7 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        writingEditorRevision++
         super.onFinishInputView(finishingInput)
         latinIMELegacy.onFinishInputView(finishingInput)
         uixManager.onInputFinishing()
@@ -642,6 +647,7 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
     }
 
     override fun onFinishInput() {
+        writingEditorRevision++
         super.onFinishInput()
         latinIMELegacy.onFinishInput()
         uixManager.onInputFinishing()
@@ -658,6 +664,7 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
     }
 
     override fun onWindowHidden() {
+        writingEditorRevision++
         super.onWindowHidden()
         latinIMELegacy.onWindowHidden()
         uixManager.onInputFinishing()
@@ -671,6 +678,7 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
         candidatesStart: Int,
         candidatesEnd: Int
     ) {
+        if (oldSelStart != newSelStart || oldSelEnd != newSelEnd) writingEditorRevision++
         super.onUpdateSelection(
             oldSelStart,
             oldSelEnd,
@@ -877,6 +885,7 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
     fun overrideInputConnection(to: InputConnection?, editorInfo: EditorInfo?) {
         if(to == this.overrideInputConnection && editorInfo == overrideEditorInfo) return
 
+        writingEditorRevision++
         imeManager.onFinishInput()
         this.overrideInputConnection = to
         this.overrideEditorInfo = editorInfo

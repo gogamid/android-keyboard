@@ -43,6 +43,7 @@ val AllActionsMap = mapOf(
     "left" to ArrowLeftAction,
     "right" to ArrowRightAction,
     "font_typer" to FontTyperAction,
+    "writing_grammar" to GrammarAction,
 )
 
 val ActionToId = AllActionsMap.entries.associate { it.value to it.key }

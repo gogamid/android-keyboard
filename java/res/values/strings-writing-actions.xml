@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="writing_grammar">Grammar</string>
+    <string name="writing_settings_title">Grammar and AI provider</string>
+    <string name="writing_settings_info">This modified keyboard sends the selected text and your prompt to the configured provider only when you tap Send. Use a full OpenAI-compatible Chat Completions URL, ending in /chat/completions.</string>
+    <string name="writing_endpoint">Full API URL</string>
+    <string name="writing_model">Model ID</string>
+    <string name="writing_key">API key (if required)</string>
+    <string name="writing_key_stored">An encrypted key is saved on this device.</string>
+    <string name="writing_clear_key">Remove saved key</string>
+    <string name="writing_key_endpoint_changed">Re-enter or remove your API key before saving a different endpoint.</string>
+    <string name="writing_prompt">Grammar prompt</string>
+    <string name="writing_save">Save</string>
+    <string name="writing_saved">Provider settings saved</string>
+    <string name="writing_save_error">Could not access the saved provider settings. Try saving again.</string>
+    <string name="writing_bad_config">Check the URL, model, and prompt. HTTP is only allowed for a private or loopback IPv4 address without an API key.</string>
+    <string name="writing_setup">Configure AI provider</string>
+    <string name="writing_private">Grammar is unavailable in this field.</string>
+    <string name="writing_select">Select the text you want to improve, then reopen Grammar.</string>
+    <string name="writing_too_long">Select at most 8,000 characters.</string>
+    <string name="writing_loading">Loading provider settings…</string>
+    <string name="writing_working">Waiting for the provider…</string>
+    <string name="writing_send_notice">Send the selected text and Grammar prompt to %1$s?</string>
+    <string name="writing_cleartext">This local HTTP connection is not encrypted.</string>
+    <string name="writing_send">Send</string>
+    <string name="writing_replace">Replace selection</string>
+    <string name="writing_selection_changed">The selection changed. Reopen Grammar to try again.</string>
+    <string name="writing_auth_error">The provider rejected access. Check your endpoint and API key.</string>
+    <string name="writing_rate_error">The provider is rate-limiting requests. Try again later.</string>
+    <string name="writing_request_error">Could not get a rewrite. Check the URL, model, and connection.</string>
+    <string name="writing_replace_error">Could not replace the selection in this editor.</string>
+</resources>
